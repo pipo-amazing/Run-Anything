@@ -132,3 +132,9 @@ Run Anything uses tools already installed on the system. It can ask to install s
 - Java source-file mode assumes the main class name matches the filename and does not handle custom package layouts.
 - Objective-C and Objective-C++ support depends on the compiler and runtime libraries available on the operating system. On Linux, Foundation-based programs may require GNUstep.
 - `run -w` creates a temporary source file and removes it after execution.
+
+## License
+
+Licensed under the GNU General Public License v2.0 only. See [LICENSE](LICENSE).
+
+SPDX-License-Identifier: GPL-2.0-only
