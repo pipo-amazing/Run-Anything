@@ -32,6 +32,11 @@ Run in Terminal (the commands work from the default zsh shell). Run Anything req
 # Install Homebrew if it is not already installed
 if ! command -v brew >/dev/null 2>&1; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    if [ -x /opt/homebrew/bin/brew ]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [ -x /usr/local/bin/brew ]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+    fi
 fi
 
 brew install bash
@@ -49,6 +54,11 @@ fi
 
 grep -qxF 'source "$HOME/s/run_anything/run.bashrc"' "$HOME/.bashrc" || \
     echo 'source "$HOME/s/run_anything/run.bashrc"' >> "$HOME/.bashrc"
+
+BREW_BIN="$(command -v brew)"
+BREW_ENV_LINE="eval \"\$($BREW_BIN shellenv)\""
+grep -qxF "$BREW_ENV_LINE" "$HOME/.bash_profile" 2>/dev/null || \
+    printf '%s\\n' "$BREW_ENV_LINE" >> "$HOME/.bash_profile"
 
 grep -qxF '[[ -f "$HOME/.bashrc" ]] && source "$HOME/.bashrc"' "$HOME/.bash_profile" 2>/dev/null || \
     echo '[[ -f "$HOME/.bashrc" ]] && source "$HOME/.bashrc"' >> "$HOME/.bash_profile"
