@@ -2,25 +2,65 @@
 
 Run Anything is a small Bash command for detecting, compiling, and running common source files from the terminal.
 
-## Installation (Kali Linux / Bash)
+## Installation
 
-Place the repository at `~/s/run_anything/`, so the main file is:
+Choose your operating system and run the matching installation block. Each block clones the repository, configures Bash to load Run Anything automatically, and makes the `run` command available.
 
-```text
-~/s/run_anything/run.bashrc
-```
+### Kali Linux
 
-Run these commands once:
+Run in Bash:
 
 ```bash
-mkdir -p ~/s/run_cmd
-grep -qxF 'source "$HOME/s/run_anything/run.bashrc"' ~/.bashrc || echo 'source "$HOME/s/run_anything/run.bashrc"' >> ~/.bashrc
-source ~/s/run_anything/run.bashrc
+mkdir -p "$HOME/s"
+if [ -d "$HOME/s/run_anything/.git" ]; then
+    git -C "$HOME/s/run_anything" pull --ff-only
+else
+    git clone https://github.com/pipo-amazing/Run-Anything.git "$HOME/s/run_anything"
+fi
+
+grep -qxF 'source "$HOME/s/run_anything/run.bashrc"' "$HOME/.bashrc" || \
+    echo 'source "$HOME/s/run_anything/run.bashrc"' >> "$HOME/.bashrc"
+
+source "$HOME/.bashrc"
 ```
 
-The `source` line in `~/.bashrc` loads Run Anything automatically whenever a new Bash terminal starts. The final `source` loads it immediately in the current terminal.
+### macOS
 
-After installation, use `run` directly. No separate launcher or PATH setup is needed.
+Run in Terminal (the commands work from the default zsh shell). Run Anything requires a newer Bash than the Bash 3.2 included with macOS.
+
+```bash
+# Install Homebrew if it is not already installed
+if ! command -v brew >/dev/null 2>&1; then
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+
+brew install bash
+
+BASH_PATH="$(brew --prefix)/bin/bash"
+grep -qxF "$BASH_PATH" /etc/shells || echo "$BASH_PATH" | sudo tee -a /etc/shells >/dev/null
+chsh -s "$BASH_PATH"
+
+mkdir -p "$HOME/s"
+if [ -d "$HOME/s/run_anything/.git" ]; then
+    git -C "$HOME/s/run_anything" pull --ff-only
+else
+    git clone https://github.com/pipo-amazing/Run-Anything.git "$HOME/s/run_anything"
+fi
+
+grep -qxF 'source "$HOME/s/run_anything/run.bashrc"' "$HOME/.bashrc" || \
+    echo 'source "$HOME/s/run_anything/run.bashrc"' >> "$HOME/.bashrc"
+
+grep -qxF '[[ -f "$HOME/.bashrc" ]] && source "$HOME/.bashrc"' "$HOME/.bash_profile" 2>/dev/null || \
+    echo '[[ -f "$HOME/.bashrc" ]] && source "$HOME/.bashrc"' >> "$HOME/.bash_profile"
+
+exec "$BASH_PATH" -l
+```
+
+The last command starts the new Bash login shell in the current Terminal. Future Terminal sessions will also use the selected Bash shell. After installation, use `run` directly.
+
+### Windows
+
+Windows is not supported yet.
 
 ## Basic usage
 
@@ -80,7 +120,7 @@ run --shortcut cpp 'run -cpp $$'
 run cpp main.cpp
 ```
 
-`$$` is replaced by the first argument. Named placeholders such as `$port` consume the next argument in order:
+`$$` is replaced by the first argument. Named placeholders such as `$port` consume the next argument in order of appearance:
 
 ```bash
 run --shortcut web 'php -S 127.0.0.1:$port'
@@ -116,7 +156,7 @@ run --help
 
 `.py` `.js` `.ts` `.java` `.cs` `.go` `.php` `.cpp` `.c` `.rs` `.kt` `.swift` `.dart` `.rb` `.sql` `.sh` `.ps1` `.lua` `.m` `.mm`
 
-Run Anything uses tools already installed on the system. It can ask to install some missing tools through `apt-get`; availability depends on your Kali repositories.
+Run Anything uses tools already installed on the system. It can ask to install some missing tools through the operating system's package manager when supported. Otherwise, install the missing compiler or runtime with your system's package manager. Availability depends on the OS and package repositories.
 
 ## Terminal output behavior
 
@@ -130,7 +170,7 @@ Run Anything uses tools already installed on the system. It can ask to install s
 - SQL files are executed against a temporary in-memory SQLite database.
 - C# support is intended for simple single-file console programs.
 - Java source-file mode assumes the main class name matches the filename and does not handle custom package layouts.
-- Objective-C and Objective-C++ support depends on the compiler and runtime libraries available on the operating system. On Linux, Foundation-based programs may require GNUstep.
+- Objective-C and Objective-C++ support depends on the compiler and runtime libraries available on the operating system.
 - `run -w` creates a temporary source file and removes it after execution.
 
 ## License
